@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireApiUser } from "@/lib/auth";
 import {
+  generateOptionOrderMap,
   generateSmartRandomQuestionOrder,
   resolvePackageQuestionOrder,
 } from "@/lib/random-paket";
@@ -24,7 +25,7 @@ export async function POST(request: NextRequest) {
     const parsed = startAttemptSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message || "Parameter mulai tryout tidak valid." },
+        { error: parsed.error.issues[0]?.message || "Parameter tryout tidak valid." },
         { status: 400 }
       );
     }
@@ -35,14 +36,26 @@ export async function POST(request: NextRequest) {
     let packageId: string | null = null;
     let durationSeconds: number = SKD_RULES.STANDARD.DURATION_SECONDS;
 
+    // Exclude the user's most recent attempt questions so back-to-back runs never repeat
+    const latestAttempt = await prisma.attempt.findFirst({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+      select: { questionOrder: true },
+    });
+    const lastIds = new Set<string>(
+      Array.isArray(latestAttempt?.questionOrder)
+        ? (latestAttempt.questionOrder as string[])
+        : []
+    );
+
     if (mode === "TRYOUT_PAKET") {
       if (!packageCode) {
         return NextResponse.json(
-          { error: "Kode paket wajib dipilih untuk mode Tryout Paket." },
+          { error: "Kode paket wajib dipilih." },
           { status: 400 }
         );
       }
-      const resolved = await resolvePackageQuestionOrder(packageCode);
+      const resolved = await resolvePackageQuestionOrder(packageCode, user.id);
       questionIds = resolved.questionIds;
       packageId = resolved.packageId;
       durationSeconds = resolved.durationSeconds;
@@ -50,9 +63,12 @@ export async function POST(request: NextRequest) {
       questionIds = await generateSmartRandomQuestionOrder({
         userId: user.id,
         totalQuestions: 110,
+        excludeQuestionIds: lastIds,
+        mixAllCategories: true,
       });
     }
 
+    const optionOrderMap = generateOptionOrderMap(questionIds);
     const startedAt = new Date();
     const expiresAt = new Date(startedAt.getTime() + durationSeconds * 1000);
 
@@ -63,6 +79,7 @@ export async function POST(request: NextRequest) {
         packageId,
         status: "IN_PROGRESS",
         questionOrder: questionIds,
+        optionOrderMap,
         totalQuestions: questionIds.length,
         durationSeconds,
         startedAt,
@@ -83,7 +100,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ attempt }, { status: 201 });
   } catch (error) {
     console.error("Start attempt error:", error);
-    const msg = error instanceof Error ? error.message : "Gagal memulai sesi tryout.";
+    const msg = error instanceof Error ? error.message : "Gagal memulai tryout.";
     return NextResponse.json({ error: msg }, { status: 400 });
   }
 }

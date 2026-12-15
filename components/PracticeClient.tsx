@@ -425,18 +425,28 @@ export function PracticeClient() {
   return (
     <div className="space-y-4">
       {/* Top Practice Bar */}
-      <div className="surface-card rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 flex-wrap">
+      <div className="surface-card rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
             onClick={() => setPhase("SETUP")}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>Filter</span>
           </button>
-          <span className="font-mono text-sm font-extrabold text-navy-900 dark:text-white">
-            Soal {currentIndex + 1}/{questions.length}
+          <button
+            type="button"
+            disabled={loading}
+            onClick={() => startSession()}
+            title="Reset & Acak soal baru"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold text-navy-900 dark:text-sky-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Acak</span>
+          </button>
+          <span className="font-mono text-xs sm:text-sm font-extrabold text-navy-900 dark:text-white">
+            {currentIndex + 1}/{questions.length}
           </span>
           <span
             className={`px-2 py-0.5 rounded-md text-xs font-extrabold ${

@@ -16,6 +16,7 @@ import {
   Lock,
   ArrowRight,
   X,
+  RotateCcw,
 } from "lucide-react";
 import { useToast } from "./ToastProvider";
 
@@ -60,6 +61,46 @@ export function TryoutHubClient({
   const [strictAntiCheat, setStrictAntiCheat] = useState(true);
   const [pledgeAccepted, setPledgeAccepted] = useState(false);
   const [starting, setStarting] = useState(false);
+  const [resettingActive, setResettingActive] = useState(false);
+  const [resetAllModal, setResetAllModal] = useState(false);
+  const [resettingAll, setResettingAll] = useState(false);
+
+  const hasHistory = packages.some((p) => p.userAttempts > 0) || Boolean(activeAttempt);
+
+  const handleResetActive = async () => {
+    if (!activeAttempt) return;
+    setResettingActive(true);
+    try {
+      const res = await fetch(`/api/attempts/${activeAttempt.id}/reset`, {
+        method: "POST",
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        toast({ title: "Gagal reset", description: json.error, variant: "error" });
+        return;
+      }
+      toast({ title: "Ujian di-reset · 110 soal acak baru siap!", variant: "success" });
+      router.push(`/ujian/${json.attempt.id}`);
+    } finally {
+      setResettingActive(false);
+    }
+  };
+
+  const handleResetAllHistory = async () => {
+    setResettingAll(true);
+    try {
+      const res = await fetch("/api/attempts/reset-all", { method: "DELETE" });
+      if (!res.ok) {
+        toast({ title: "Gagal reset riwayat", variant: "error" });
+        return;
+      }
+      setResetAllModal(false);
+      toast({ title: "Semua riwayat tryout di-reset", variant: "success" });
+      router.refresh();
+    } finally {
+      setResettingAll(false);
+    }
+  };
 
   const handleConfirmStart = async () => {
     if (!selectedStart) return;
@@ -101,31 +142,62 @@ export function TryoutHubClient({
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-navy-900 dark:text-white">
-          Tryout CAT
-        </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-          110 soal · 100 menit · Anti-curang.
-        </p>
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-navy-900 dark:text-white">
+            Tryout CAT
+          </h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            110 soal acak · 100 menit · Anti-curang.
+          </p>
+        </div>
+
+        {hasHistory && (
+          <button
+            id="open-reset-all-btn"
+            type="button"
+            onClick={() => setResetAllModal(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-crimson-600 hover:text-crimson-600 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Reset</span>
+          </button>
+        )}
       </div>
 
       {/* Resume Banner */}
       {activeAttempt && (
-        <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 p-3.5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 min-w-0">
             <Clock className="w-4 h-4 text-amber-700 shrink-0" />
             <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">
               {activeAttempt.title}
             </p>
           </div>
-          <Link
-            href={`/ujian/${activeAttempt.id}`}
-            className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold whitespace-nowrap shrink-0"
-          >
-            <span>Lanjut</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+          <div className="flex items-center gap-2 shrink-0">
+            {activeAttempt.mode !== "DUET" && (
+              <button
+                type="button"
+                disabled={resettingActive}
+                onClick={handleResetActive}
+                className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-amber-400 dark:border-amber-700 bg-white dark:bg-slate-900 text-amber-900 dark:text-amber-300 text-xs font-bold whitespace-nowrap cursor-pointer"
+              >
+                {resettingActive ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <RotateCcw className="w-3.5 h-3.5" />
+                )}
+                <span>Reset</span>
+              </button>
+            )}
+            <Link
+              href={`/ujian/${activeAttempt.id}`}
+              className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold whitespace-nowrap"
+            >
+              <span>Lanjut</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
       )}
 
@@ -342,6 +414,53 @@ export function TryoutHubClient({
                   )}
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Reset All Tryout History Modal */}
+      {resetAllModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-sm surface-elevated rounded-2xl p-5 space-y-4 animate-fade-up">
+            <div>
+              <h3 className="text-base font-extrabold text-navy-900 dark:text-white">
+                Reset Semua Tryout?
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Riwayat &amp; sesi aktif dihapus agar Anda bisa mengulang dari 0 dengan 1.100 soal
+                acak segar.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                disabled={resettingAll}
+                onClick={() => setResetAllModal(false)}
+                className="py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                id="confirm-reset-all-btn"
+                type="button"
+                disabled={resettingAll}
+                onClick={handleResetAllHistory}
+                className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 disabled:opacity-60 text-white text-xs font-extrabold cursor-pointer"
+              >
+                {resettingAll ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <>
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Reset</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
         </div>

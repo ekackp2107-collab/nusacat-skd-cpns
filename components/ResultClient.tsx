@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   CheckCircle2,
   XCircle,
@@ -16,6 +17,7 @@ import {
   Flag,
   Loader2,
   AlertTriangle,
+  RotateCcw,
 } from "lucide-react";
 import { OPTION_KEYS, VIOLATION_META, type OptionKey } from "@/lib/constants";
 import { useToast } from "./ToastProvider";
@@ -97,12 +99,31 @@ function formatDuration(sec: number) {
 }
 
 export function ResultClient({ attemptId }: { attemptId: string }) {
+  const router = useRouter();
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [data, setData] = useState<ResultResponse | null>(null);
   const [filter, setFilter] = useState<ReviewFilter>("ALL");
   const [showViolations, setShowViolations] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+
+  const handleRetryRandom = async () => {
+    setRetrying(true);
+    try {
+      const res = await fetch(`/api/attempts/${attemptId}/reset`, { method: "POST" });
+      const json = await res.json();
+      if (!res.ok) {
+        toast({ title: "Gagal memulai ulang", description: json.error, variant: "error" });
+        return;
+      }
+      router.push(`/ujian/${json.attempt.id}`);
+    } catch {
+      toast({ title: "Koneksi gagal", variant: "error" });
+    } finally {
+      setRetrying(false);
+    }
+  };
 
   useEffect(() => {
     (async () => {
@@ -200,34 +221,45 @@ export function ResultClient({ attemptId }: { attemptId: string }) {
       {/* Top Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500 dark:text-slate-400">
-            Laporan Hasil &amp; Pembahasan CAT BKN
-          </p>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-navy-900 dark:text-white mt-0.5">
+          <h1 className="text-lg sm:text-2xl font-extrabold text-navy-900 dark:text-white">
             {attempt.packageTitle ||
               (attempt.duetRoomTitle
-                ? `Duet Room: ${attempt.duetRoomTitle}`
-                : "Tryout Acak Pintar 110 Soal")}
+                ? `Duet: ${attempt.duetRoomTitle}`
+                : "Hasil Tryout Acak")}
           </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            id="result-retry-random-btn"
+            type="button"
+            disabled={retrying}
+            onClick={handleRetryRandom}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-60 text-white text-xs font-bold whitespace-nowrap cursor-pointer"
+          >
+            {retrying ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <RotateCcw className="w-3.5 h-3.5" />
+            )}
+            <span>Ulang Acak</span>
+          </button>
           {attempt.duetRoomCode && (
             <Link
               href={`/duet/${attempt.duetRoomCode}/hasil`}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs sm:text-sm font-bold"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs font-bold whitespace-nowrap"
             >
-              <Swords className="w-4 h-4" />
-              <span>Papan Skor Duet</span>
+              <Swords className="w-3.5 h-3.5" />
+              <span>Papan Duet</span>
             </Link>
           )}
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap cursor-pointer"
           >
-            <Printer className="w-4 h-4" />
-            <span>Cetak Rapor</span>
+            <Printer className="w-3.5 h-3.5" />
+            <span>Cetak</span>
           </button>
         </div>
       </div>

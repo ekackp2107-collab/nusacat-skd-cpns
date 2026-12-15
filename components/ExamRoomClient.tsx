@@ -21,6 +21,7 @@ import {
   ChevronDown,
   ChevronUp,
   Type,
+  RotateCcw,
 } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 import { useToast } from "./ToastProvider";
@@ -109,6 +110,8 @@ export function ExamRoomClient({ attemptId }: { attemptId: string }) {
   const [navFilter, setNavFilter] = useState<NavFilter>("ALL");
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [resetting, setResetting] = useState(false);
   const [fontScale, setFontScale] = useState<"normal" | "large">("normal");
   const [duetExpanded, setDuetExpanded] = useState(true);
   const [duetParticipants, setDuetParticipants] = useState<DuetParticipantProgress[]>([]);
@@ -581,6 +584,28 @@ export function ExamRoomClient({ attemptId }: { attemptId: string }) {
     setDrawerOpen(false);
   };
 
+  const handleResetExam = async () => {
+    if (resetting) return;
+    setResetting(true);
+    submittingRef.current = true;
+    try {
+      const res = await fetch(`/api/attempts/${attemptId}/reset`, { method: "POST" });
+      const json = await res.json();
+      if (!res.ok) {
+        submittingRef.current = false;
+        setResetting(false);
+        toast({ title: "Gagal reset", description: json.error, variant: "error" });
+        return;
+      }
+      toast({ title: "Ujian di-reset · 110 soal acak baru!", variant: "success" });
+      window.location.assign(`/ujian/${json.attempt.id}`);
+    } catch {
+      submittingRef.current = false;
+      setResetting(false);
+      toast({ title: "Koneksi gagal", variant: "error" });
+    }
+  };
+
   // Summary counts for navigator & confirmation modal
   const counts = useMemo(() => {
     if (!data) return { answered: 0, flagged: 0, unanswered: 0 };
@@ -720,6 +745,11 @@ export function ExamRoomClient({ attemptId }: { attemptId: string }) {
                 colorClass = "bg-emerald-600 text-white border-emerald-700";
               }
 
+              const displayOpt = a?.selectedOption
+                ? q.options.find((o) => o.valueKey === a.selectedOption)?.displayLabel ??
+                  a.selectedOption
+                : null;
+
               return (
                 <button
                   key={q.id}
@@ -728,8 +758,8 @@ export function ExamRoomClient({ attemptId }: { attemptId: string }) {
                   className={`h-10 rounded-lg border font-mono text-xs font-bold flex flex-col items-center justify-center leading-none transition-all cursor-pointer ${colorClass}`}
                 >
                   <span>{q.index}</span>
-                  {a?.selectedOption && (
-                    <span className="text-[9px] opacity-85 mt-0.5">{a.selectedOption}</span>
+                  {displayOpt && (
+                    <span className="text-[9px] opacity-85 mt-0.5">{displayOpt}</span>
                   )}
                 </button>
               );
@@ -738,35 +768,52 @@ export function ExamRoomClient({ attemptId }: { attemptId: string }) {
         )}
       </div>
 
-      {/* Legend & Finish Button */}
+      {/* Legend & Action Buttons */}
       <div className="pt-3 mt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
         <div className="grid grid-cols-2 gap-1.5 text-[11px] text-slate-600 dark:text-slate-400">
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-xs bg-emerald-600" /> Dijawab
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-xs bg-amber-400" /> Ragu-Ragu
+            <span className="h-2.5 w-2.5 rounded-xs bg-amber-400" /> Ragu
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-xs bg-blue-600" /> Sedang Aktif
+            <span className="h-2.5 w-2.5 rounded-xs bg-blue-600" /> Aktif
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-xs bg-slate-300 dark:bg-slate-700" /> Belum Dijawab
+            <span className="h-2.5 w-2.5 rounded-xs bg-slate-300 dark:bg-slate-700" /> Kosong
           </span>
         </div>
 
-        <button
-          id="open-submit-modal-btn"
-          type="button"
-          onClick={() => {
-            setDrawerOpen(false);
-            setSubmitModalOpen(true);
-          }}
-          className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-sm font-extrabold shadow-sm transition-colors cursor-pointer"
-        >
-          <Send className="w-4 h-4" />
-          <span>Selesai Ujian</span>
-        </button>
+        <div className={data.duetRoom ? "" : "grid grid-cols-2 gap-2"}>
+          {!data.duetRoom && (
+            <button
+              id="open-reset-modal-btn"
+              type="button"
+              onClick={() => {
+                setDrawerOpen(false);
+                setResetModalOpen(true);
+              }}
+              className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-navy-900 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" />
+              <span>Reset</span>
+            </button>
+          )}
+
+          <button
+            id="open-submit-modal-btn"
+            type="button"
+            onClick={() => {
+              setDrawerOpen(false);
+              setSubmitModalOpen(true);
+            }}
+            className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white text-xs sm:text-sm font-extrabold whitespace-nowrap shadow-sm transition-colors cursor-pointer"
+          >
+            <Send className="w-4 h-4" />
+            <span>Selesai</span>
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -1285,24 +1332,67 @@ export function ExamRoomClient({ attemptId }: { attemptId: string }) {
                 type="button"
                 disabled={submitting}
                 onClick={() => setSubmitModalOpen(false)}
-                className="flex-1 py-3 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
               >
-                Cek Kembali
+                Batal
               </button>
               <button
                 id="confirm-submit-exam-btn"
                 type="button"
                 disabled={submitting}
                 onClick={() => handleSubmitExam("MANUAL")}
-                className="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-crimson-600 hover:bg-crimson-700 disabled:opacity-60 text-white text-sm font-extrabold cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-crimson-600 hover:bg-crimson-700 disabled:opacity-60 text-white text-xs sm:text-sm font-extrabold cursor-pointer"
               >
                 {submitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Menghitung...</span>
-                  </>
+                  <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
-                  <span>Ya, Selesaikan</span>
+                  <span>Kirim</span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Confirm Reset Modal */}
+      {resetModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-sm surface-elevated rounded-2xl p-5 space-y-4 animate-fade-up">
+            <div>
+              <h3 className="text-base font-extrabold text-navy-900 dark:text-white">
+                Reset Ujian?
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Waktu 100m diulang &amp; 110 soal diacak baru dari 1.100 soal.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                disabled={resetting}
+                onClick={() => setResetModalOpen(false)}
+                className="py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                id="confirm-reset-exam-btn"
+                type="button"
+                disabled={resetting}
+                onClick={handleResetExam}
+                className="inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-60 text-white text-xs font-extrabold cursor-pointer"
+              >
+                {resetting ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <>
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Reset</span>
+                  </>
                 )}
               </button>
             </div>

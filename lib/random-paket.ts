@@ -22,23 +22,28 @@ export function generateOptionOrderMap(questionIds: string[]): Record<string, Op
 }
 
 /**
- * Generates a proportional random question list strictly enforcing
- * exact quotas: 30 TWK -> 35 TIU -> 45 TKP (total 110) or Sprint 15/18/22 (total 55).
- * Prioritizes questions the user has NOT attempted before.
+ * Generates a truly random proportional question set from the entire 1,100+ pool
+ * strictly enforcing exact quotas: 30 TWK + 35 TIU + 45 TKP (110) or Sprint 15/18/22 (55).
+ * - Excludes immediately previous / reset attempt questions first so consecutive runs never repeat
+ * - Prioritizes questions the user has never answered
+ * - When mixAllCategories is true (default), shuffles all 110 questions into completely mixed order
  */
 export async function generateSmartRandomQuestionOrder(options: {
   userId?: string;
   totalQuestions?: 110 | 55;
   excludeQuestionIds?: Set<string>;
+  mixAllCategories?: boolean;
 }): Promise<string[]> {
   const totalQuestions = options.totalQuestions ?? 110;
+  const mixAllCategories = options.mixAllCategories ?? true;
   const quota =
     totalQuestions === 55
       ? SKD_RULES.SPRINT_DUET.QUOTA
       : SKD_RULES.STANDARD.QUOTA;
 
-  // Find previously seen question IDs for this user to prioritize fresh ones
-  const seenIds = new Set<string>(options.excludeQuestionIds ?? []);
+  const excludedIds = new Set<string>(options.excludeQuestionIds ?? []);
+  const seenIds = new Set<string>();
+
   if (options.userId) {
     const previousAnswers = await prisma.attemptAnswer.findMany({
       where: {
@@ -64,10 +69,20 @@ export async function generateSmartRandomQuestionOrder(options: {
       );
     }
 
-    const unseen = cryptoShuffle(allActive.filter((q) => !seenIds.has(q.id)).map((q) => q.id));
-    const seen = cryptoShuffle(allActive.filter((q) => seenIds.has(q.id)).map((q) => q.id));
+    // Tier 1: Never seen AND not in excluded (just-reset/previous) set
+    const freshUnseen = cryptoShuffle(
+      allActive.filter((q) => !excludedIds.has(q.id) && !seenIds.has(q.id)).map((q) => q.id)
+    );
+    // Tier 2: Seen long ago, NOT in excluded set
+    const otherNotExcluded = cryptoShuffle(
+      allActive.filter((q) => !excludedIds.has(q.id) && seenIds.has(q.id)).map((q) => q.id)
+    );
+    // Tier 3: Fallback only if pool is smaller than needed + excluded
+    const fallbackExcluded = cryptoShuffle(
+      allActive.filter((q) => excludedIds.has(q.id)).map((q) => q.id)
+    );
 
-    return [...unseen, ...seen].slice(0, needed);
+    return [...freshUnseen, ...otherNotExcluded, ...fallbackExcluded].slice(0, needed);
   };
 
   const [twkIds, tiuIds, tkpIds] = await Promise.all([
@@ -76,14 +91,19 @@ export async function generateSmartRandomQuestionOrder(options: {
     pickByCategory("TKP", quota.TKP),
   ]);
 
-  // Official CAT BKN order: TWK (1..30) -> TIU (31..65) -> TKP (66..110)
-  return [...twkIds, ...tiuIds, ...tkpIds];
+  const combined = [...twkIds, ...tiuIds, ...tkpIds];
+  return mixAllCategories ? cryptoShuffle(combined) : combined;
 }
 
 /**
- * Resolves ordered 110 question IDs for a curated TryoutPackage (30 TWK -> 35 TIU -> 45 TKP).
+ * Resolves 110 questions for a TryoutPackage, always shuffled randomly in order.
+ * If the user already attempted this package before, draws a brand-new random 110 set
+ * from all 1,100+ questions excluding their last attempt so it never feels repetitive.
  */
-export async function resolvePackageQuestionOrder(packageCode: string): Promise<{
+export async function resolvePackageQuestionOrder(
+  packageCode: string,
+  userId?: string
+): Promise<{
   packageId: string;
   durationSeconds: number;
   questionIds: string[];
@@ -93,41 +113,55 @@ export async function resolvePackageQuestionOrder(packageCode: string): Promise<
   });
 
   if (!pkg || !pkg.isActive) {
-    throw new Error("Paket tryout tidak ditemukan atau sedang nonaktif.");
+    throw new Error("Paket tryout tidak ditemukan atau nonaktif.");
+  }
+
+  // If user is repeating this package, pull a fresh random 110 set from the entire 1,100+ bank
+  if (userId) {
+    const previousPkgAttempt = await prisma.attempt.findFirst({
+      where: { userId, packageId: pkg.id },
+      orderBy: { createdAt: "desc" },
+      select: { questionOrder: true },
+    });
+    if (previousPkgAttempt) {
+      const prevIds = Array.isArray(previousPkgAttempt.questionOrder)
+        ? (previousPkgAttempt.questionOrder as string[])
+        : [];
+      const freshRandom = await generateSmartRandomQuestionOrder({
+        userId,
+        totalQuestions: 110,
+        excludeQuestionIds: new Set(prevIds),
+        mixAllCategories: true,
+      });
+      return {
+        packageId: pkg.id,
+        durationSeconds: pkg.durationSeconds,
+        questionIds: freshRandom,
+      };
+    }
   }
 
   if (Array.isArray(pkg.questionIds) && pkg.questionIds.length > 0) {
     const ids = pkg.questionIds.filter((x): x is string => typeof x === "string");
     const activeQuestions = await prisma.question.findMany({
       where: { id: { in: ids }, isActive: true },
-      select: { id: true, kat: true, externalId: true },
-    });
-    const orderRank = { TWK: 1, TIU: 2, TKP: 3 };
-    activeQuestions.sort((a, b) => {
-      if (orderRank[a.kat] !== orderRank[b.kat]) return orderRank[a.kat] - orderRank[b.kat];
-      return a.externalId.localeCompare(b.externalId, undefined, { numeric: true });
+      select: { id: true },
     });
     return {
       packageId: pkg.id,
       durationSeconds: pkg.durationSeconds,
-      questionIds: activeQuestions.map((q) => q.id),
+      questionIds: cryptoShuffle(activeQuestions.map((q) => q.id)),
     };
   }
 
   const questions = await prisma.question.findMany({
     where: { paketCode: packageCode, isActive: true },
-    select: { id: true, kat: true, externalId: true },
+    select: { id: true, kat: true },
   });
 
-  const twk = questions
-    .filter((q) => q.kat === "TWK")
-    .sort((a, b) => a.externalId.localeCompare(b.externalId, undefined, { numeric: true }));
-  const tiu = questions
-    .filter((q) => q.kat === "TIU")
-    .sort((a, b) => a.externalId.localeCompare(b.externalId, undefined, { numeric: true }));
-  const tkp = questions
-    .filter((q) => q.kat === "TKP")
-    .sort((a, b) => a.externalId.localeCompare(b.externalId, undefined, { numeric: true }));
+  const twk = cryptoShuffle(questions.filter((q) => q.kat === "TWK").map((q) => q.id));
+  const tiu = cryptoShuffle(questions.filter((q) => q.kat === "TIU").map((q) => q.id));
+  const tkp = cryptoShuffle(questions.filter((q) => q.kat === "TKP").map((q) => q.id));
 
   if (twk.length < 30 || tiu.length < 35 || tkp.length < 45) {
     throw new Error(
@@ -138,11 +172,11 @@ export async function resolvePackageQuestionOrder(packageCode: string): Promise<
   return {
     packageId: pkg.id,
     durationSeconds: pkg.durationSeconds,
-    questionIds: [
-      ...twk.slice(0, 30).map((q) => q.id),
-      ...tiu.slice(0, 35).map((q) => q.id),
-      ...tkp.slice(0, 45).map((q) => q.id),
-    ],
+    questionIds: cryptoShuffle([
+      ...twk.slice(0, 30),
+      ...tiu.slice(0, 35),
+      ...tkp.slice(0, 45),
+    ]),
   };
 }
 
@@ -157,5 +191,5 @@ export async function generateUniqueRoomCode(): Promise<string> {
     const exists = await prisma.duetRoom.findUnique({ where: { code }, select: { id: true } });
     if (!exists) return code;
   }
-  throw new Error("Gagal membuat kode room unik. Silakan coba lagi.");
+  throw new Error("Gagal membuat kode room unik.");
 }
