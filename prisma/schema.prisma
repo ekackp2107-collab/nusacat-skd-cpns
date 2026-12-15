@@ -1,0 +1,261 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum QuestionCategory {
+  TWK
+  TIU
+  TKP
+}
+
+enum AttemptMode {
+  TRYOUT_PAKET
+  TRYOUT_ACAK
+  DUET
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+}
+
+enum IntegrityStatus {
+  CLEAN
+  WARNING
+  FLAGGED
+}
+
+enum ViolationType {
+  TAB_SWITCH
+  WINDOW_BLUR
+  EXIT_FULLSCREEN
+  COPY_ATTEMPT
+  CONTEXT_MENU
+  DEVTOOLS_SHORTCUT
+  SCREENSHOT_KEY
+  MULTI_TAB
+}
+
+enum DuetRoomStatus {
+  WAITING
+  IN_PROGRESS
+  FINISHED
+}
+
+enum DuetRandomMode {
+  DIFFERENT_RANDOM_PER_USER
+  SAME_SET_SHUFFLED
+}
+
+model User {
+  id             String   @id @default(cuid())
+  name           String
+  email          String   @unique
+  passwordHash   String
+  role           UserRole @default(USER)
+  targetInstansi String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  createdQuestions   Question[]         @relation("QuestionCreator")
+  attempts           Attempt[]
+  hostedRooms        DuetRoom[]         @relation("RoomHost")
+  duetParticipations DuetParticipant[]
+  bookmarks          QuestionBookmark[]
+  violations         AttemptViolation[]
+
+  @@index([role])
+  @@index([isActive])
+}
+
+model Question {
+  id          String           @id @default(cuid())
+  externalId  String           @unique
+  paketCode   String?
+  kat         QuestionCategory
+  sub         String
+  q           String
+  pre         String?
+  imageUrl    String?
+  optionA     String
+  optionB     String
+  optionC     String
+  optionD     String
+  optionE     String
+  correctKey  String?
+  scoreA      Int?
+  scoreB      Int?
+  scoreC      Int?
+  scoreD      Int?
+  scoreE      Int?
+  explanation String
+  isActive    Boolean          @default(true)
+  createdById String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  createdBy      User?              @relation("QuestionCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  attemptAnswers AttemptAnswer[]
+  bookmarks      QuestionBookmark[]
+
+  @@index([kat, isActive])
+  @@index([sub])
+  @@index([paketCode, isActive])
+}
+
+model TryoutPackage {
+  id              String   @id @default(cuid())
+  code            String   @unique
+  title           String
+  description     String?
+  durationSeconds Int      @default(6000)
+  questionIds     Json?
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  attempts Attempt[]
+}
+
+model Attempt {
+  id               String          @id @default(cuid())
+  userId           String
+  mode             AttemptMode
+  packageId        String?
+  duetRoomId       String?
+  status           AttemptStatus   @default(IN_PROGRESS)
+  questionOrder    Json
+  optionOrderMap   Json?
+  totalQuestions   Int             @default(110)
+  durationSeconds  Int             @default(6000)
+  startedAt        DateTime        @default(now())
+  expiresAt        DateTime
+  submittedAt      DateTime?
+  durationUsedSec  Int             @default(0)
+  scoreTwk         Int             @default(0)
+  scoreTiu         Int             @default(0)
+  scoreTkp         Int             @default(0)
+  scoreTotal       Int             @default(0)
+  isPassedPg       Boolean         @default(false)
+  antiCheatEnabled Boolean         @default(true)
+  violationCount   Int             @default(0)
+  maxViolations    Int             @default(5)
+  integrityStatus  IntegrityStatus @default(CLEAN)
+  autoSubmitReason String?
+  lastActiveAt     DateTime        @default(now())
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  package         TryoutPackage?     @relation(fields: [packageId], references: [id], onDelete: SetNull)
+  duetRoom        DuetRoom?          @relation(fields: [duetRoomId], references: [id], onDelete: SetNull)
+  answers         AttemptAnswer[]
+  violations      AttemptViolation[]
+  duetParticipant DuetParticipant?
+
+  @@index([userId, status])
+  @@index([duetRoomId])
+  @@index([createdAt])
+}
+
+model AttemptAnswer {
+  id             String   @id @default(cuid())
+  attemptId      String
+  questionId     String
+  questionIndex  Int
+  selectedOption String?
+  isFlagged      Boolean  @default(false)
+  pointsEarned   Int      @default(0)
+  timeSpentSec   Int      @default(0)
+  updatedAt      DateTime @updatedAt
+
+  attempt  Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@index([attemptId, questionIndex])
+}
+
+model AttemptViolation {
+  id            String        @id @default(cuid())
+  attemptId     String
+  userId        String
+  type          ViolationType
+  severity      String        @default("HIGH")
+  detail        String?
+  questionIndex Int?
+  createdAt     DateTime      @default(now())
+
+  attempt Attempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([attemptId, createdAt])
+  @@index([userId])
+}
+
+model DuetRoom {
+  id                  String         @id @default(cuid())
+  code                String         @unique
+  title               String
+  hostId              String
+  status              DuetRoomStatus @default(WAITING)
+  randomMode          DuetRandomMode @default(DIFFERENT_RANDOM_PER_USER)
+  totalQuestions      Int            @default(110)
+  durationSeconds     Int            @default(6000)
+  maxParticipants     Int            @default(2)
+  antiCheatStrict     Boolean        @default(true)
+  sharedQuestionOrder Json?
+  startedAt           DateTime?
+  finishedAt          DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  host         User              @relation("RoomHost", fields: [hostId], references: [id], onDelete: Cascade)
+  participants DuetParticipant[]
+  attempts     Attempt[]
+
+  @@index([status, createdAt])
+}
+
+model DuetParticipant {
+  id             String   @id @default(cuid())
+  roomId         String
+  userId         String
+  isReady        Boolean  @default(false)
+  attemptId      String?  @unique
+  answeredCount  Int      @default(0)
+  violationCount Int      @default(0)
+  joinedAt       DateTime @default(now())
+
+  room    DuetRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  attempt Attempt? @relation(fields: [attemptId], references: [id], onDelete: SetNull)
+
+  @@unique([roomId, userId])
+  @@index([roomId])
+}
+
+model QuestionBookmark {
+  id         String   @id @default(cuid())
+  userId     String
+  questionId String
+  note       String?
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId])
+  @@index([userId, createdAt])
+}

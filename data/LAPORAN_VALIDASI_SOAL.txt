@@ -1,0 +1,50 @@
+LAPORAN VALIDASI BANK SOAL SKD CPNS OPEN-SOURCE (JALURASN — MIT LICENSE)
+========================================================================
+Sumber: https://github.com/RokiFauziErenJaegar/jalurasn (MIT License)
+
+- paket-01.json: 110 soal (TWK=30, TIU=35, TKP=45) -> VALID
+- paket-02.json: 110 soal (TWK=30, TIU=35, TKP=45) -> VALID
+- paket-03.json: 110 soal (TWK=30, TIU=35, TKP=45) -> VALID
+- paket-04.json: 110 soal (TWK=30, TIU=35, TKP=45) -> VALID
+- paket-05.json: 110 soal (TWK=30, TIU=35, TKP=45) -> VALID
+- paket-06.json: 110 soal (TWK=30, TIU=35, TKP=45) -> VALID
+- paket-07.json: 110 soal (TWK=30, TIU=35, TKP=45) -> VALID
+- paket-08.json: 110 soal (TWK=30, TIU=35, TKP=45) -> VALID
+- paket-09.json: 110 soal (TWK=30, TIU=35, TKP=45) -> VALID
+- paket-10.json: 110 soal (TWK=30, TIU=35, TKP=45) -> VALID
+
+TOTAL SOAL TERVALIDASI : 1100 soal (10 paket penuh x 110 soal)
+KOMPOSISI TOTAL        : TWK=300, TIU=350, TKP=450
+ERROR STRUKTUR/KUNCI   : 0
+
+RINCIAN PER SUB-MATERI:
+  - [TIU] Analitis: 54 soal
+  - [TIU] Analogi: 44 soal
+  - [TIU] Berhitung: 48 soal
+  - [TIU] Deret Angka: 55 soal
+  - [TIU] Figural Analogi: 10 soal
+  - [TIU] Figural Ketidaksamaan: 11 soal
+  - [TIU] Figural Serial: 16 soal
+  - [TIU] Perbandingan Kuantitatif: 18 soal
+  - [TIU] Silogisme: 47 soal
+  - [TIU] Soal Cerita: 47 soal
+  - [TKP] Anti Radikalisme: 80 soal
+  - [TKP] Jejaring Kerja: 70 soal
+  - [TKP] Pelayanan Publik: 80 soal
+  - [TKP] Profesionalisme: 80 soal
+  - [TKP] Sosial Budaya: 70 soal
+  - [TKP] Teknologi Informasi: 70 soal
+  - [TWK] Bahasa Indonesia: 46 soal
+  - [TWK] Bela Negara: 49 soal
+  - [TWK] Integritas: 51 soal
+  - [TWK] Nasionalisme: 49 soal
+  - [TWK] Pilar Negara: 75 soal
+  - [TWK] Sejarah Kebangsaan: 30 soal
+
+PEMERIKSAAN YANG LULUS:
+  [OK] Semua 1.100 ID unik lintas paket
+  [OK] Semua 10 paket tepat 110 soal (30 TWK + 35 TIU + 45 TKP)
+  [OK] Semua 1.100 soal memiliki 5 opsi jawaban (A-E) terisi lengkap
+  [OK] Semua 650 soal TWK & TIU memiliki kunci jawaban tunggal valid (A-E)
+  [OK] Semua 450 soal TKP memiliki bobot permutasi lengkap (1, 2, 3, 4, 5)
+  [OK] Semua 1.100 soal memiliki teks pembahasan lengkap
