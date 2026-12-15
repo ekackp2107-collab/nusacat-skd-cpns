@@ -18,12 +18,25 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || "https://cpns.agentai.my.id"
+  ),
   title: {
     default: "NusaCAT — Platform Tryout, Latihan & Duet SKD CPNS 2026 (CAT BKN)",
     template: "%s | NusaCAT SKD CPNS 2026",
   },
   description:
     "Platform simulasi CAT BKN, latihan soal ber-pembahasan, dan Duet Battle SKD CPNS 2026 berbasis KepmenPANRB No. 674/2026 dengan 1.100 bank soal tervalidasi dan sistem anti-kecurangan.",
+  openGraph: {
+    title: "NusaCAT — Tryout, Latihan & Duet SKD CPNS 2026 (CAT BKN)",
+    description:
+      "Simulasi CAT BKN 110 soal/100 menit, mode latihan + pembahasan, Duet Battle Room, dan anti-kecurangan.",
+    url: "https://cpns.agentai.my.id",
+    siteName: "NusaCAT SKD CPNS 2026",
+    images: [{ url: "/images/hero-banner.jpg", width: 1200, height: 675 }],
+    locale: "id_ID",
+    type: "website",
+  },
   keywords: [
     "Tryout CPNS 2026",
     "CAT BKN",
