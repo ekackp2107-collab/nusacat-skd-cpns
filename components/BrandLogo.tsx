@@ -8,11 +8,11 @@ export function BrandLogo({
   darkText?: boolean;
 }) {
   return (
-    <span className="inline-flex items-center gap-2.5 select-none">
-      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-white shadow-sm ring-1 ring-white/15">
+    <span className="inline-flex items-center gap-2 select-none shrink-0 whitespace-nowrap">
+      <span className="relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-white shadow-sm ring-1 ring-white/15">
         <svg
-          width="22"
-          height="22"
+          width="19"
+          height="19"
           viewBox="0 0 24 24"
           fill="none"
           aria-hidden="true"
@@ -36,22 +36,18 @@ export function BrandLogo({
       {!compact && (
         <span className="flex flex-col leading-none">
           <span
-            className={`text-base font-extrabold tracking-tight ${
-              darkText
-                ? "text-white"
-                : "text-navy-900 dark:text-slate-100"
+            className={`text-sm sm:text-base font-extrabold tracking-tight ${
+              darkText ? "text-white" : "text-navy-900 dark:text-slate-100"
             }`}
           >
             Nusa<span className="text-crimson-600 dark:text-red-400">CAT</span>
           </span>
           <span
-            className={`text-[10px] font-semibold uppercase tracking-[0.14em] mt-0.5 ${
-              darkText
-                ? "text-slate-300"
-                : "text-slate-500 dark:text-slate-400"
+            className={`text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.12em] mt-0.5 ${
+              darkText ? "text-slate-300" : "text-slate-500 dark:text-slate-400"
             }`}
           >
-            SKD CPNS 2026
+            SKD 2026
           </span>
         </span>
       )}

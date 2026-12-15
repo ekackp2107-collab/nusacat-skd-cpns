@@ -204,83 +204,66 @@ export function ProfileClient({
         <button
           type="submit"
           disabled={savingProfile}
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-60 text-white text-sm font-bold cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-60 text-white text-sm font-bold cursor-pointer"
         >
           {savingProfile ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-          <span>Simpan Perubahan</span>
+          <span>Simpan</span>
         </button>
       </form>
 
       {/* Change Password Form */}
-      <form onSubmit={handleChangePassword} className="surface-card rounded-2xl p-5 sm:p-6 space-y-4">
-        <h2 className="text-base font-extrabold text-navy-900 dark:text-white inline-flex items-center gap-2">
+      <form onSubmit={handleChangePassword} className="surface-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+        <h2 className="text-sm font-extrabold text-navy-900 dark:text-white inline-flex items-center gap-2">
           <Lock className="w-4 h-4 text-navy-700 dark:text-sky-400" />
           <span>Ganti Password</span>
         </h2>
 
-        <div className="grid sm:grid-cols-3 gap-3">
-          <div>
-            <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
-              Password Saat Ini
-            </label>
-            <input
-              type="password"
-              required
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
-              Password Baru (min. 8)
-            </label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">
-              Konfirmasi Password Baru
-            </label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-sm"
-            />
-          </div>
+        <div className="grid sm:grid-cols-3 gap-2.5">
+          <input
+            type="password"
+            required
+            placeholder="Password Lama"
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-sm"
+          />
+          <input
+            type="password"
+            required
+            minLength={8}
+            placeholder="Password Baru"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-sm"
+          />
+          <input
+            type="password"
+            required
+            minLength={8}
+            placeholder="Ulangi Password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-sm"
+          />
         </div>
 
         <button
           type="submit"
           disabled={savingPass}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-navy-900 dark:border-sky-500 text-navy-900 dark:text-sky-300 hover:bg-navy-50 dark:hover:bg-sky-950/50 text-sm font-bold cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-navy-900 dark:border-sky-500 text-navy-900 dark:text-sky-300 text-xs sm:text-sm font-bold cursor-pointer"
         >
           {savingPass && <Loader2 className="w-4 h-4 animate-spin" />}
-          <span>Perbarui Password</span>
+          <span>Simpan</span>
         </button>
       </form>
 
-      {/* Mobile-Accessible Logout */}
-      <div className="surface-card rounded-2xl p-5 flex items-center justify-between gap-4">
-        <div>
-          <p className="text-sm font-bold text-slate-900 dark:text-white">Keluar dari Sesi</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Hapus sesi login dari perangkat ini dengan aman.
-          </p>
-        </div>
+      {/* Logout */}
+      <div className="surface-card rounded-2xl p-4 flex items-center justify-between gap-3">
+        <p className="text-sm font-bold text-slate-900 dark:text-white">Keluar Akun</p>
         <button
           type="button"
           onClick={handleLogout}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-50 dark:bg-red-950/60 text-crimson-600 dark:text-red-400 border border-red-200 dark:border-red-900 text-sm font-bold hover:bg-red-100 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-50 dark:bg-red-950/60 text-crimson-600 dark:text-red-400 border border-red-200 dark:border-red-900 text-xs font-bold cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           <span>Keluar</span>

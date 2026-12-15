@@ -45,26 +45,23 @@ export function BookmarkClient({ initialItems }: { initialItems: BookmarkedItem[
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-amber-600 dark:text-amber-400">
-            Koleksi Soal Sulit
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-navy-900 dark:text-white mt-1">
-            Bookmark Soal ({items.length})
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-navy-900 dark:text-white">
+            Bookmark ({items.length})
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Kumpulan soal yang Anda tandai dari Mode Latihan maupun Pembahasan Tryout.
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Soal tersimpan untuk diulang.
           </p>
         </div>
 
         {items.length > 0 && (
           <Link
             href="/latihan?bookmarked=1"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold shrink-0"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold whitespace-nowrap shrink-0"
           >
-            <BookOpenCheck className="w-4 h-4" />
-            <span>Latih Soal Bookmark</span>
+            <BookOpenCheck className="w-3.5 h-3.5" />
+            <span>Latih</span>
           </Link>
         )}
       </div>

@@ -18,26 +18,6 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const passwordStrength =
-    password.length === 0
-      ? 0
-      : password.length < 8
-      ? 1
-      : /[A-Z]/.test(password) && /[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password)
-      ? 4
-      : /[A-Z]/.test(password) && /[0-9]/.test(password)
-      ? 3
-      : 2;
-
-  const strengthLabel = ["", "Terlalu pendek", "Cukup", "Kuat", "Sangat Kuat"][passwordStrength];
-  const strengthColor = [
-    "",
-    "bg-red-500",
-    "bg-amber-500",
-    "bg-emerald-500",
-    "bg-emerald-600",
-  ][passwordStrength];
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -55,13 +35,7 @@ export default function RegisterPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          email,
-          targetInstansi,
-          password,
-          confirmPassword,
-        }),
+        body: JSON.stringify({ name, email, targetInstansi, password, confirmPassword }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -71,7 +45,7 @@ export default function RegisterPage() {
       router.push("/dashboard");
       router.refresh();
     } catch {
-      setError("Koneksi terputus. Silakan coba lagi.");
+      setError("Koneksi gagal.");
     } finally {
       setLoading(false);
     }
@@ -79,192 +53,120 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)]">
-      <header className="h-16 px-4 sm:px-6 flex items-center justify-between max-w-7xl w-full mx-auto">
+      <header className="h-14 px-4 flex items-center justify-between max-w-md w-full mx-auto">
         <Link href="/">
           <BrandLogo />
         </Link>
-        <ThemeToggle />
+        <ThemeToggle className="h-8 w-8" />
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-4 py-8">
-        <div className="w-full max-w-md surface-elevated rounded-2xl p-6 sm:p-8 animate-fade-up">
-          <div className="mb-6">
-            <h1 className="text-2xl font-extrabold tracking-tight text-navy-900 dark:text-white">
-              Daftar Akun Peserta
-            </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-              Akses gratis 1.100 soal SKD CPNS, Tryout CAT 100 menit, dan Duet Room.
-            </p>
-          </div>
+      <main className="flex-1 flex items-center justify-center px-4 py-4">
+        <div className="w-full max-w-sm surface-elevated rounded-2xl p-5 sm:p-6 animate-fade-up">
+          <h1 className="text-xl font-extrabold tracking-tight text-navy-900 dark:text-white">
+            Daftar Akun
+          </h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-5">
+            Gratis 1.100 soal &amp; Tryout CAT.
+          </p>
 
           {error && (
             <div
               role="alert"
-              className="mb-5 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900/60 px-4 py-3 text-sm text-red-700 dark:text-red-300 font-medium"
+              className="mb-4 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900 px-3.5 py-2.5 text-xs text-red-700 dark:text-red-300 font-semibold"
             >
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label
-                htmlFor="reg-name"
-                className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5"
-              >
-                Nama Lengkap
-              </label>
-              <div className="relative">
-                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  id="reg-name"
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Contoh: Budi Santoso"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-navy-900 dark:focus:ring-sky-500"
-                />
-              </div>
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <div className="relative">
+              <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Nama Lengkap"
+                className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-sm"
+              />
             </div>
 
-            <div>
-              <label
-                htmlFor="reg-email"
-                className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5"
-              >
-                Alamat Email
-              </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  id="reg-email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="nama@email.com"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-navy-900 dark:focus:ring-sky-500"
-                />
-              </div>
+            <div className="relative">
+              <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Email"
+                className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-sm"
+              />
             </div>
 
-            <div>
-              <label
-                htmlFor="reg-instansi"
-                className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5"
-              >
-                Target Instansi / Formasi <span className="font-normal normal-case">(Opsional)</span>
-              </label>
-              <div className="relative">
-                <Building2 className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  id="reg-instansi"
-                  type="text"
-                  value={targetInstansi}
-                  onChange={(e) => setTargetInstansi(e.target.value)}
-                  placeholder="Misal: Kementerian Keuangan / Pemprov DKI"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-navy-900 dark:focus:ring-sky-500"
-                />
-              </div>
+            <div className="relative">
+              <Building2 className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={targetInstansi}
+                onChange={(e) => setTargetInstansi(e.target.value)}
+                placeholder="Target Instansi (opsional)"
+                className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-sm"
+              />
             </div>
 
-            <div>
-              <label
-                htmlFor="reg-password"
-                className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5"
+            <div className="relative">
+              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password (min. 8 karakter)"
+                className="w-full pl-9 pr-10 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((s) => !s)}
+                aria-label="Lihat password"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 cursor-pointer"
               >
-                Password (min. 8 karakter)
-              </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  id="reg-password"
-                  type={showPassword ? "text" : "password"}
-                  required
-                  minLength={8}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimal 8 karakter"
-                  className="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-navy-900 dark:focus:ring-sky-500"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((s) => !s)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-              {password.length > 0 && (
-                <div className="mt-2 flex items-center gap-2">
-                  <div className="flex-1 flex gap-1 h-1.5">
-                    {[1, 2, 3, 4].map((lvl) => (
-                      <div
-                        key={lvl}
-                        className={`flex-1 rounded-full ${
-                          lvl <= passwordStrength
-                            ? strengthColor
-                            : "bg-slate-200 dark:bg-slate-700"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                    {strengthLabel}
-                  </span>
-                </div>
-              )}
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
 
-            <div>
-              <label
-                htmlFor="reg-confirm"
-                className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5"
-              >
-                Konfirmasi Password
-              </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  id="reg-confirm"
-                  type={showPassword ? "text" : "password"}
-                  required
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Ulangi password"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-navy-900 dark:focus:ring-sky-500"
-                />
-              </div>
+            <div className="relative">
+              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Ulangi Password"
+                className="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/70 text-sm"
+              />
             </div>
 
             <button
-              id="register-submit-btn"
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-60 text-white font-bold text-sm shadow-sm transition-colors cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-60 text-white font-bold text-sm cursor-pointer"
             >
               {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Mendaftarkan akun...</span>
-                </>
+                <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 <>
-                  <span>Buat Akun Gratis</span>
+                  <span>Daftar</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
           </form>
 
-          <p className="text-center text-sm text-slate-600 dark:text-slate-400 mt-6">
-            Sudah memiliki akun?{" "}
-            <Link
-              href="/login"
-              className="font-bold text-navy-900 dark:text-sky-400 hover:underline"
-            >
-              Masuk di sini
+          <p className="text-center text-xs text-slate-500 dark:text-slate-400 mt-4">
+            Sudah punya akun?{" "}
+            <Link href="/login" className="font-bold text-navy-900 dark:text-sky-400 hover:underline">
+              Masuk
             </Link>
           </p>
         </div>

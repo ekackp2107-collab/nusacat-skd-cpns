@@ -218,59 +218,53 @@ export function PracticeClient() {
 
   if (phase === "SETUP") {
     return (
-      <div className="max-w-3xl mx-auto space-y-6 animate-fade-up">
+      <div className="max-w-xl mx-auto space-y-5 animate-fade-up">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-700 dark:text-emerald-400">
-            Mode 1 · Belajar Tanpa Tekanan
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-navy-900 dark:text-white mt-1">
-            Latihan Soal dengan Jawaban &amp; Pembahasan Langsung
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-navy-900 dark:text-white">
+            Latihan Soal
           </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1.5">
-            Pilih subtes, sub-materi spesifik, dan jumlah soal. Begitu Anda memilih opsi A–E,
-            kunci jawaban atau bobot TKP 1–5 beserta pembahasan akan langsung muncul.
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Jawaban &amp; pembahasan tampil langsung.
           </p>
         </div>
 
-        <div className="surface-card rounded-2xl p-5 sm:p-7 space-y-6">
-          {/* Category Pills */}
+        <div className="surface-card rounded-2xl p-4 sm:p-6 space-y-5">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2.5">
-              1. Kategori Subtes
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+              Kategori
             </label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-4 gap-2">
               {(["ALL", "TWK", "TIU", "TKP"] as const).map((item) => (
                 <button
                   key={item}
                   type="button"
                   onClick={() => setKat(item)}
-                  className={`py-3 px-4 rounded-xl text-sm font-bold border transition-all cursor-pointer ${
+                  className={`py-2.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
                     kat === item
                       ? "bg-navy-900 text-white border-navy-900 dark:bg-sky-500 dark:border-sky-500 dark:text-slate-950"
-                      : "bg-white dark:bg-slate-900/50 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-navy-900"
+                      : "bg-white dark:bg-slate-900/50 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700"
                   }`}
                 >
-                  {item === "ALL" ? "Semua Subtes" : item}
+                  {item === "ALL" ? "Semua" : item}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Sub-materi select */}
           <div>
             <label
               htmlFor="latihan-sub"
-              className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2"
+              className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5"
             >
-              2. Sub-Materi Spesifik
+              Sub-Materi
             </label>
             <select
               id="latihan-sub"
               value={sub}
               onChange={(e) => setSub(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-navy-900"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium"
             >
-              <option value="ALL">Semua Sub-Materi ({availableSubs.length} topik)</option>
+              <option value="ALL">Semua Sub-Materi</option>
               {availableSubs.map((s) => (
                 <option key={s} value={s}>
                   {s}
@@ -279,63 +273,51 @@ export function PracticeClient() {
             </select>
           </div>
 
-          {/* Question Count */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2.5">
-              3. Jumlah Soal per Sesi
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+              Jumlah Soal
             </label>
-            <div className="grid grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-4 gap-2">
               {[10, 20, 30, 50].map((n) => (
                 <button
                   key={n}
                   type="button"
                   onClick={() => setLimit(n)}
-                  className={`py-2.5 rounded-xl font-mono text-sm font-bold border transition-colors cursor-pointer ${
+                  className={`py-2 rounded-xl font-mono text-xs font-bold border cursor-pointer ${
                     limit === n
-                      ? "bg-navy-900 text-white border-navy-900 dark:bg-sky-500 dark:border-sky-500 dark:text-slate-950"
+                      ? "bg-navy-900 text-white border-navy-900 dark:bg-sky-500 dark:text-slate-950"
                       : "bg-white dark:bg-slate-900/50 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700"
                   }`}
                 >
-                  {n} Soal
+                  {n}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Optional switches */}
-          <div className="grid sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <label className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60">
+          <div className="grid grid-cols-2 gap-2.5 pt-1">
+            <label className="flex items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={bookmarkedOnly}
                 onChange={(e) => setBookmarkedOnly(e.target.checked)}
-                className="h-4 w-4 rounded accent-navy-900"
+                className="h-4 w-4 accent-navy-900"
               />
-              <div>
-                <p className="text-xs font-bold text-slate-900 dark:text-white">
-                  Hanya Soal Bookmark
-                </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Latih ulang soal sulit yang Anda tandai
-                </p>
-              </div>
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                Bookmark
+              </span>
             </label>
 
-            <label className="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60">
+            <label className="flex items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer">
               <input
                 type="checkbox"
                 checked={timerEnabled}
                 onChange={(e) => setTimerEnabled(e.target.checked)}
-                className="h-4 w-4 rounded accent-navy-900"
+                className="h-4 w-4 accent-navy-900"
               />
-              <div>
-                <p className="text-xs font-bold text-slate-900 dark:text-white">
-                  Aktifkan Stopwatch Opsional
-                </p>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Catat kecepatan belajar tanpa batas paksa
-                </p>
-              </div>
+              <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                Stopwatch
+              </span>
             </label>
           </div>
 
@@ -344,17 +326,14 @@ export function PracticeClient() {
             type="button"
             disabled={loading}
             onClick={() => startSession()}
-            className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-bold text-sm sm:text-base shadow-sm transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-bold text-sm cursor-pointer"
           >
             {loading ? (
-              <>
-                <Loader2 className="w-5 h-5 animate-spin" />
-                <span>Menyiapkan Paket Latihan...</span>
-              </>
+              <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
               <>
-                <BookOpenCheck className="w-5 h-5" />
-                <span>Mulai Sesi Latihan ({limit} Soal)</span>
+                <BookOpenCheck className="w-4 h-4" />
+                <span>Mulai ({limit} Soal)</span>
               </>
             )}
           </button>

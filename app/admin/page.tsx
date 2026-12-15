@@ -79,65 +79,49 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-amber-600 dark:text-amber-400">
-            Ringkasan Sistem
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-navy-900 dark:text-white mt-1">
-            Dashboard Pengelola CAT
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-navy-900 dark:text-white">
+            Admin Panel
           </h1>
+          <p className="text-xs text-slate-500 mt-0.5">Ringkasan bank soal &amp; aktivitas.</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/admin/soal/tambah"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-bold"
+            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-navy-900 text-white text-xs font-bold whitespace-nowrap"
           >
-            <PlusCircle className="w-4 h-4" />
-            <span>Tambah Soal</span>
+            <PlusCircle className="w-3.5 h-3.5" />
+            <span>Tambah</span>
           </Link>
           <Link
             href="/admin/soal/import"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs sm:text-sm font-bold hover:bg-slate-50"
+            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold whitespace-nowrap"
           >
-            <UploadCloud className="w-4 h-4" />
-            <span>Import JSON/CSV</span>
+            <UploadCloud className="w-3.5 h-3.5" />
+            <span>Import</span>
           </Link>
         </div>
       </div>
 
       {/* Bank Soal Health Banner */}
       <div
-        className={`rounded-2xl p-4 sm:p-5 border flex items-start gap-3 ${
+        className={`rounded-2xl px-4 py-3 border flex items-center gap-2.5 text-xs ${
           healthWarnings.length === 0
             ? "bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200"
             : "bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200"
         }`}
       >
         {healthWarnings.length === 0 ? (
-          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
         ) : (
-          <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
         )}
-        <div className="text-xs sm:text-sm space-y-1">
-          <p className="font-extrabold">
-            {healthWarnings.length === 0
-              ? "Kesehatan Bank Soal: OPTIMAL (Siap ≥ 10 Paket Penuh 110 Soal)"
-              : "Perhatian: Kuota Bank Soal Perlu Ditambah"}
-          </p>
-          {healthWarnings.length === 0 ? (
-            <p className="opacity-85">
-              TWK {catCounts.TWK}/300 · TIU {catCounts.TIU}/350 · TKP {catCounts.TKP}/450 (
-              {totalDraftQ} draft nonaktif).
-            </p>
-          ) : (
-            <ul className="list-disc pl-4 space-y-0.5">
-              {healthWarnings.map((w) => (
-                <li key={w}>{w}</li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <p className="font-bold">
+          {healthWarnings.length === 0
+            ? `Bank Soal Optimal · TWK ${catCounts.TWK} · TIU ${catCounts.TIU} · TKP ${catCounts.TKP} (${totalDraftQ} draft)`
+            : healthWarnings.join(" · ")}
+        </p>
       </div>
 
       {/* Top KPI Grid */}

@@ -54,15 +54,11 @@ export function HistoryClient({ attempts }: { attempts: HistoryAttemptItem[] }) 
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-navy-700 dark:text-sky-400">
-          Evaluasi Berkelanjutan
-        </p>
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-navy-900 dark:text-white mt-1">
-          Riwayat Tryout &amp; Tren Skor ({attempts.length})
+        <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-navy-900 dark:text-white">
+          Riwayat ({attempts.length})
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-          Pantau perkembangan skor TWK, TIU, TKP, serta status integritas seluruh sesi Tryout dan
-          Duet Room Anda.
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Tren skor &amp; pembahasan tryout Anda.
         </p>
       </div>
 

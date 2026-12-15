@@ -72,7 +72,7 @@ export function AppShell({
     <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)]">
       {/* Top Navigation Bar */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-[#101a28]/95 backdrop-blur-md no-print">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div className="mx-auto max-w-7xl px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
           <Link href="/dashboard" className="shrink-0">
             <BrandLogo />
           </Link>
@@ -86,7 +86,7 @@ export function AppShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${
+                  className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-colors ${
                     active
                       ? "bg-navy-900 text-white dark:bg-sky-500/20 dark:text-sky-300"
                       : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-navy-900 dark:hover:text-white"
@@ -100,22 +100,21 @@ export function AppShell({
           </nav>
 
           {/* Right Utilities */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {user.role === "ADMIN" && (
               <Link
                 href="/admin"
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-300 border border-amber-300/60 dark:border-amber-700/60 hover:bg-amber-200 dark:hover:bg-amber-900/60 transition-colors"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold whitespace-nowrap bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-300 border border-amber-300/60 dark:border-amber-700/60"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Admin Panel</span>
-                <span className="sm:hidden">Admin</span>
+                <span>Admin</span>
               </Link>
             )}
 
             <Link
               href="/bookmark"
-              aria-label="Soal Tersimpan"
-              className={`lg:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors ${
+              aria-label="Bookmark"
+              className={`lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors ${
                 isActive("/bookmark")
                   ? "bg-navy-900 text-white border-navy-900"
                   : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300"
@@ -124,18 +123,18 @@ export function AppShell({
               <Bookmark className="w-4 h-4" />
             </Link>
 
-            <ThemeToggle />
+            <ThemeToggle className="h-8 w-8 sm:h-9 sm:w-9" />
 
             <Link
               href="/profil"
-              className={`inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg border transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-2 sm:px-2.5 h-8 sm:h-9 rounded-lg border transition-colors ${
                 isActive("/profil")
                   ? "border-navy-900 bg-navy-50 dark:bg-sky-950/60 dark:border-sky-500 text-navy-900 dark:text-sky-200"
-                  : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
+                  : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/80 text-slate-700 dark:text-slate-200"
               }`}
             >
               <UserCircle2 className="w-4 h-4 shrink-0" />
-              <span className="hidden md:inline text-xs font-semibold max-w-[120px] truncate">
+              <span className="hidden md:inline text-xs font-semibold max-w-[110px] truncate">
                 {user.name}
               </span>
             </Link>
@@ -146,7 +145,7 @@ export function AppShell({
               disabled={loggingOut}
               aria-label="Keluar"
               title="Keluar"
-              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-crimson-600 hover:border-crimson-200 dark:hover:text-red-400 transition-colors cursor-pointer"
+              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-crimson-600 transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
             </button>
