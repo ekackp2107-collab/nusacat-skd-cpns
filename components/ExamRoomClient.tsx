@@ -22,6 +22,7 @@ import {
   ChevronUp,
   Type,
   RotateCcw,
+  LogOut,
 } from "lucide-react";
 import { ThemeToggle } from "./ThemeToggle";
 import { useToast } from "./ToastProvider";
@@ -606,6 +607,24 @@ export function ExamRoomClient({ attemptId }: { attemptId: string }) {
     }
   };
 
+  const handleSaveAndExit = async () => {
+    submittingRef.current = true;
+    if (document.fullscreenElement && document.exitFullscreen) {
+      try {
+        await document.exitFullscreen();
+      } catch {}
+    }
+    const answeredCount = data
+      ? data.questions.filter((q) => Boolean(answers[q.id]?.selectedOption)).length
+      : 0;
+    const totalCount = data?.questions.length ?? 110;
+    toast({
+      title: `Progres tersimpan (${answeredCount}/${totalCount})`,
+      variant: "success",
+    });
+    router.push(data?.duetRoom ? `/duet/${data.duetRoom.code}` : "/tryout");
+  };
+
   // Summary counts for navigator & confirmation modal
   const counts = useMemo(() => {
     if (!data) return { answered: 0, flagged: 0, unanswered: 0 };
@@ -918,10 +937,20 @@ export function ExamRoomClient({ attemptId }: { attemptId: string }) {
             <ThemeToggle className="hidden md:inline-flex" />
 
             <button
+              type="button"
+              onClick={handleSaveAndExit}
+              title="Simpan progres & keluar sementara"
+              className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] sm:text-xs font-bold whitespace-nowrap cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Keluar</span>
+            </button>
+
+            <button
               id="mobile-navigator-btn"
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="lg:hidden inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-lg bg-navy-900 text-white text-[11px] sm:text-xs font-bold cursor-pointer"
+              className="lg:hidden inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-2 rounded-lg bg-navy-900 text-white text-[11px] sm:text-xs font-bold whitespace-nowrap cursor-pointer"
             >
               <Grid3X3 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>Soal</span>
